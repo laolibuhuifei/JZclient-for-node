@@ -1,0 +1,254 @@
+/* 家长端 node 版账号页。
+   风格沿用 account-md3.css 那套 MD3 变量，别自己另造一套色板。 */
+
+.hub-page { min-width: 0; }
+
+/* ---------- 未登录：登录卡 + 免登录说明 ---------- */
+
+.hub-login-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.hub-login-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.hub-login-heading h2 { margin: 0; font-size: 22px; font-weight: 400; line-height: 1.4; }
+.hub-login-heading p { margin: 6px 0 0; font-size: 15px; line-height: 1.7; }
+.hub-login-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.hub-login-form { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.hub-login-form .input { min-height: 54px; }
+.hub-login-form > .button { width: 100%; min-height: 50px; }
+
+.hub-login-note {
+  margin: 22px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--md-outline);
+  color: var(--md-on-surface-variant);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.hub-login-note a { display: inline-flex; align-items: center; gap: 4px; }
+
+.hub-advanced { margin-top: 16px; }
+.hub-advanced > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--md-on-surface-variant);
+  font-size: 14px;
+  list-style: none;
+}
+.hub-advanced > summary::-webkit-details-marker { display: none; }
+.hub-advanced[open] > summary { margin-bottom: 14px; }
+
+.hub-skip-card { display: flex; flex-direction: column; gap: 18px; }
+.hub-skip-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hub-skip-heading h2 { margin: 0; font-size: 20px; font-weight: 400; }
+.hub-skip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hub-skip-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.hub-skip-list > li > svg { margin-top: 2px; flex-shrink: 0; color: var(--md-primary); }
+.hub-skip-card > .button { align-self: flex-start; }
+
+/* ---------- 已登录：资料卡 ---------- */
+
+.hub-profile-grid {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+}
+.hub-profile-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.hub-profile-main h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.hub-profile-main p { margin: 4px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.hub-avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.hub-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.hub-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--md-on-surface-variant);
+  font-size: 13px;
+}
+.hub-stat strong { font-size: 24px; font-weight: 500; line-height: 1.2; }
+.hub-stat-value { font-size: 15px; overflow-wrap: anywhere; }
+
+/* ---------- 通用卡片头 ---------- */
+
+.hub-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.hub-card-heading > div { min-width: 0; flex: 1; }
+.hub-card-heading h2 { margin: 0; font-size: 19px; font-weight: 400; line-height: 1.4; }
+.hub-card-heading p { margin: 4px 0 0; font-size: 14px; line-height: 1.6; }
+.hub-card-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--md-container);
+  color: var(--md-on-surface-variant);
+}
+
+.hub-panel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+/* ---------- 每日签到 ---------- */
+
+.hub-quiz-question {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.hub-quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.hub-quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--md-outline);
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.6;
+  transition: background .15s, border-color .15s;
+}
+.hub-quiz-option:hover { background: var(--md-container); }
+.hub-quiz-option.selected {
+  border-color: var(--md-primary);
+  background: color-mix(in srgb, var(--md-primary) 8%, transparent);
+}
+.hub-quiz-option input { margin-top: 3px; accent-color: var(--md-primary); }
+.hub-quiz-option span { overflow-wrap: anywhere; }
+
+.hub-quiz-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.hub-quiz-meta { margin: 12px 0 0; font-size: 13px; }
+.hub-quiz-done { margin: 0; font-size: 15px; line-height: 1.7; color: var(--md-on-surface-variant); }
+.hub-quiz-explain {
+  margin: 0 0 4px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--md-container);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 官方 AI ---------- */
+
+.hub-ai-line { margin: 0 0 8px; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.hub-ai-line code {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--md-container);
+  font-size: 13px;
+}
+.hub-ai-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+/* ---------- 投稿 ---------- */
+
+.hub-submit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px 20px;
+  margin-bottom: 20px;
+}
+.hub-submit-wide { grid-column: 1 / -1; }
+.hub-submit-card input[type="file"] { font-size: 14px; }
+
+/* ---------- 插件市场入口 ---------- */
+
+.hub-market-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.hub-market-row h2 { margin: 0; font-size: 19px; font-weight: 400; }
+.hub-market-row p { margin: 6px 0 0; font-size: 14px; line-height: 1.6; }
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1023px) {
+  .hub-login-grid, .hub-panel-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .hub-profile-grid { gap: 16px; }
+  .hub-profile-grid > .button { width: 100%; }
+  .hub-quiz-actions > .button { flex: 1 1 auto; }
+  .hub-market-row > .button { width: 100%; }
+}

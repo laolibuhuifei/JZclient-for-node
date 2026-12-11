@@ -1,3 +1,5 @@
+// 本地版未启用：云端版本更新提示（查 jz-hub 的最新版本号再弹窗）。
+// App.tsx 里已不再渲染本组件。代码保留，删掉不影响构建。
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Download, X } from 'lucide-react';
 import { api, post } from '../lib/api';

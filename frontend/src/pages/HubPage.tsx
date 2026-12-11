@@ -1,3 +1,6 @@
+// 本地版未启用：这是「家长端 node 版账号」页（云端登录 / 积分 / 官方 AI / 插件市场）。
+// 本地版不登录云端也能完整使用，App.tsx 里已不再挂载本页面，导航也去掉了入口。
+// 代码保留是为了以后想恢复云端增强时能直接接回去 —— 删掉不影响构建。
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight, CalendarCheck, CheckCircle2, Coins, ExternalLink, LogOut,

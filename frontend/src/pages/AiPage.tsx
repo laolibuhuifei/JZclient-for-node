@@ -284,7 +284,7 @@ export default function AiPage() {
       </div>
     </Card>
       <div className="ai-settings-stack">
-      <Card className="ai-model-card" title="模型与接口" action={<Badge tone={data?.managed ? 'info' : 'neutral'}>{data?.managed ? data.source === 'hub' ? '账号官方 AI' : data.source === 'platform' ? '官方 AI' : '自带密钥' : '自行配置'}</Badge>}>
+      <Card className="ai-model-card" title="模型与接口" action={<Badge tone={data?.managed ? 'info' : 'neutral'}>{data?.managed ? data.source === 'platform' ? '官方 AI' : '自带密钥' : '自行配置'}</Badge>}>
         <dl className="ai-details">
           <Detail label="模型">{config.model || '未设置'}</Detail>
           <Detail label="温度">{config.temperature ?? '—'}</Detail>
@@ -295,16 +295,12 @@ export default function AiPage() {
           </>}
         </dl>
           {data?.managed && <p className="ai-note">
-            {data.source === 'hub'
-              ? '当前用的是家长端 node 版账号的官方 AI，按量从积分里扣。想换回自己的密钥，请到「账号」页停用官方 AI。'
-              : data.source === 'platform'
-                ? '接口由云端平台提供。配额和用量可以在平台的「微聊 AI」页面查看。'
-                : '密钥在平台的「微聊 AI」页面设置。请求由当前实例直连上游服务。'}
+            {data.source === 'platform'
+              ? '接口由云端平台提供。配额和用量可以在平台的「微聊 AI」页面查看。'
+              : '密钥在平台的「微聊 AI」页面设置。请求由当前实例直连上游服务。'}
           </p>}
           {!data?.managed && !config.baseUrl && <p className="ai-note">
-            还没有接口。可以到「账号」页登录家长端 node 版账号，一键领官方 AI（按量扣积分），
-            也可以自己填一个 OpenAI 兼容接口。
-            <Button variant="ghost" size="sm" onClick={() => navigate('hub')}>去账号页 <ArrowRight size={15} /></Button>
+            还没有接口。点下面的「修改接口」，填一个 OpenAI 兼容的地址和 API Key 就能用。
           </p>}
           <div className="action-row ai-model-actions">
             {!data?.managed && <Button variant="secondary" onClick={() => openEditor('config')} disabled={busy}><Settings2 size={18} />修改接口</Button>}

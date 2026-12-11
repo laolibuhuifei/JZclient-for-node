@@ -4,7 +4,6 @@ import { AppProvider, useApp } from './context/AppContext';
 import { layoutRect, layoutViewport } from './lib/displayScale';
 import { api, post } from './lib/api';
 import { Button, EmptyState, ErrorState, Field, Input, LoadingState, ToastHost, toast } from './components/ui';
-import CloudUpdate from './components/CloudUpdate';
 import { useSlidingIndicator } from './components/useSlidingIndicator';
 import HomePage from './pages/HomePage';
 import AccountPage from './pages/AccountPage';
@@ -19,15 +18,14 @@ import IntegrationsPage from './pages/IntegrationsPage';
 import AiPage from './pages/AiPage';
 import PluginsPage from './pages/PluginsPage';
 import PluginPage from './pages/PluginPage';
-import HubPage from './pages/HubPage';
 import BindPage from './pages/BindPage';
 import LogsPage from './pages/LogsPage';
 import './route-motion.css';
 import './pages/home-shell.css';
 
-const navigation = [{ page: 'home', title: '主页', icon: Home }, { page: 'chat', title: '聊天', icon: MessageCircle }, { page: 'location', title: '定位', icon: MapPin }, { page: 'more', title: '功能', icon: Grid2X2 }, { page: 'hub', title: '账号', icon: ShieldCheck }, { page: 'me', title: '我的', icon: UserRound }, { page: 'plugins', title: '插件', icon: Puzzle }];
+const navigation = [{ page: 'home', title: '主页', icon: Home }, { page: 'chat', title: '聊天', icon: MessageCircle }, { page: 'location', title: '定位', icon: MapPin }, { page: 'more', title: '功能', icon: Grid2X2 }, { page: 'me', title: '我的', icon: UserRound }, { page: 'plugins', title: '插件', icon: Puzzle }];
 const devicePages = ['overview', 'location', 'guard', 'profile', 'friends', 'contacts', 'health', 'apps', 'wifi', 'alarms', 'settings', 'hidden'];
-const pageNames: Record<string, string> = { home: '主页', chat: '聊天', location: '定位', more: '全部功能', me: '我的', account: '账号', hub: '家长端 node 版账号', overview: '设备概览', announcements: '公告', guard: '安全区域', profile: '宝贝资料', friends: '手表好友', contacts: '通讯录', health: '健康数据', apps: '应用管理', wifi: 'Wi-Fi', alarms: '闹钟', settings: '设备设置', hidden: '高级信息', ai: 'AI 助手', plugins: '插件管理', plugin: '插件应用', bind: '绑定手表', logs: '实时日志' };
+const pageNames: Record<string, string> = { home: '主页', chat: '聊天', location: '定位', more: '全部功能', me: '我的', account: '账号', overview: '设备概览', announcements: '公告', guard: '安全区域', profile: '宝贝资料', friends: '手表好友', contacts: '通讯录', health: '健康数据', apps: '应用管理', wifi: 'Wi-Fi', alarms: '闹钟', settings: '设备设置', hidden: '高级信息', ai: 'AI 助手', plugins: '插件管理', plugin: '插件应用', bind: '绑定手表', logs: '实时日志' };
 type NavigationEntry = { key: string; page: string; title: string; icon: typeof Home; pluginId?: string };
 
 class PageBoundary extends React.Component<{ children: React.ReactNode }, { error: any }> {
@@ -43,7 +41,7 @@ function RouteView() {
     const needLogin = !account.loggedIn || tokenInvalid;
     return <EmptyState title={tokenInvalid ? '家长账号登录已过期' : needLogin ? '登录后，连接孩子的手表' : '添加你的第一块手表'} description={needLogin ? '使用家长端账号登录，即可查看和管理已绑定的手表。' : '绑定后，位置、健康和设备设置会出现在这里。'} action={<Button onClick={() => navigate(needLogin ? 'account' : 'bind')}>{needLogin ? '登录家长账号' : '绑定手表'}<ArrowRight size={16} /></Button>} />;
   }
-  const pages: Record<string, React.ComponentType> = { home: HomePage, account: AccountPage, hub: HubPage, overview: OverviewPage, announcements: AnnouncementsPage, chat: ChatPage, location: LocationPage, guard: GuardPage, more: FeaturesPage, me: IntegrationsPage, ai: AiPage, plugins: PluginsPage, plugin: PluginPage, bind: BindPage, logs: LogsPage };
+  const pages: Record<string, React.ComponentType> = { home: HomePage, account: AccountPage, overview: OverviewPage, announcements: AnnouncementsPage, chat: ChatPage, location: LocationPage, guard: GuardPage, more: FeaturesPage, me: IntegrationsPage, ai: AiPage, plugins: PluginsPage, plugin: PluginPage, bind: BindPage, logs: LogsPage };
   const Component = pages[page] || (devicePages.includes(page) ? DevicePage : FeaturesPage);
   return <Component />;
 }
@@ -59,22 +57,8 @@ function Shell() {
   const moreId = useId();
   const moreHeadingId = useId();
 
-  // 首次打开：还没登录「家长端 node 版账号」、也没点过「先不登录，直接使用」→ 停在账号页。
-  //
-  // 为什么要有这一步：登录是可选的，但「可选」这件事得让人看见。
-  // 默认停在主页的话，新用户根本不知道有账号这回事，也就拿不到官方 AI 和插件市场。
-  // 只在挂载时判断一次 —— 之后用户自己点导航，就不该再被拽回来。
-  // 读不到状态就正常进主页：一个引导不值得把 App 卡住。
-  useEffect(() => {
-    if (page !== 'home') return;
-    let alive = true;
-    api<{ loggedIn: boolean; skipped: boolean }>('/api/hub', { timeoutMs: 8000 })
-      .then((s) => { if (alive && s && !s.loggedIn && !s.skipped) navigate('hub'); })
-      .catch(() => { /* 忽略：读不到就按未登录处理会误伤，宁可不动 */ });
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const active = ['chat', 'location', 'home', 'plugins', 'hub'].includes(page) ? page : page === 'announcements' ? 'home' : ['me', 'account', 'logs'].includes(page) ? 'me' : page === 'plugin' ? 'plugins' : 'more';
+  // 本地版：不引导去「账号」页。打开就是主页，登录家长账号从「我的」进。
+  const active = ['chat', 'location', 'home', 'plugins'].includes(page) ? page : page === 'announcements' ? 'home' : ['me', 'account', 'logs'].includes(page) ? 'me' : page === 'plugin' ? 'plugins' : 'more';
   const pluginEntries: NavigationEntry[] = (pluginsEnabled === false ? [] : plugins).filter(item => item.hasUi && item.loaded && !item.disabled).map(item => ({
     key: `plugin:${item.id}`, page: 'plugin', pluginId: String(item.id), title: item.uiTitle || item.name || String(item.id), icon: Puzzle,
   }));
@@ -176,7 +160,6 @@ function Shell() {
       <div className="nav-more-heading"><h2 id={moreHeadingId}>更多板块</h2><Button variant="ghost" size="icon" aria-label="关闭更多板块" onClick={closeMore}><X size={19} aria-hidden="true" /></Button></div>
       <nav className="nav-more-items" aria-label="其他板块"><ul className="nav-more-list">{overflowEntries.map(item => <li key={item.key}><button type="button" className={`nav-more-entry ${selected === item.key ? 'active' : ''}`} data-nav-value={item.key} aria-current={selected === item.key ? 'page' : undefined} onClick={() => openEntry(item)}><item.icon size={23} strokeWidth={1.7} aria-hidden="true" /><span className="navigation-entry-label"><span className="navigation-entry-title">{item.title}</span>{item.pluginId && <span className="navigation-plugin-badge">插件</span>}</span></button></li>)}</ul></nav>
     </div>}
-    <CloudUpdate />
   </div>;
 }
 export default function App() {

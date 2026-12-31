@@ -37,6 +37,7 @@
 - [目录结构](#目录结构)
 - [环境要求](#环境要求)
 - [安装](#安装)
+- [Node 模块（SDK）](#node-模块sdk)
 - [配置](#配置)
 - [使用](#使用)
 - [公告](#公告)
@@ -158,6 +159,31 @@ JZClientForNode/
 git clone https://github.com/laolibuhuifei/JZclient-for-node.git JZClientForNode
 cd JZClientForNode
 ```
+
+## Node 模块（SDK）
+
+本项目同时是一个可嵌入的 Node.js 模块（零第三方依赖，CommonJS，`main` 指向 `lib/index.js`），
+别的项目可以直接 `require('jzclient-for-node')` 调用账号、手表、定位、健康、联系人、微聊收发等能力：
+
+```js
+const { JZClient } = require('jzclient-for-node');
+
+const client = new JZClient({ configDir: './.jz-data' }); // 省略则复用 ~/.watch-parent-cli
+await client.login('13800000000', '你的密码');
+
+const watches = await client.getWatches();
+const loc = await client.getLocation(watches[0].watchId);
+
+await client.chat.connect();
+client.on('message', (msg) => console.log(msg.targetKey, msg.kind, msg.text));
+const targets = await client.chat.getTargets(); // 单聊 key 形如 s:<imAccountId>，群聊 g:<dialogId>
+await client.chat.sendText(targets.find((t) => t.type === 'single'), '你好');
+```
+
+- 高层封装：`login` / `getSecurityQuestions` / `answerSecurityQuestion` / `getWatches` / `getLocation` / `getHealth` / `getContacts` / `getAlarms` / `client.chat.*`
+- 全部 131 个平台接口：`client.call('方法名', ...参数)` 或直接 `client.api`
+- 事件：`message` / `push` / `im:connected` / `im:disconnected` / `session:expired` / `error`
+- 完整 API、参数、错误码与示例见 **[MODULE.md](MODULE.md)**，可运行示例见 `examples/basic.js`
 
 ## 配置
 

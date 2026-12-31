@@ -3,6 +3,17 @@
 > 云端托管的实例会在管理员发布新版本后，在页面里弹出更新提示：能看到这份日志、自己决定什么时候更新。
 > 管理员也可以把某个版本设成「强制更新」，那样就只能更新、不能跳过。
 
+## 1.6.0 — 2026-12-31
+
+### 新增
+
+- **Node.js SDK（`lib/`）**：新增可嵌入的模块入口 `require('jzclient-for-node')`，`main` 指向 `lib/index.js`，
+  提供 `JZClient`（登录 / 新设备密保验证 / 手表 / 定位 / 健康 / 联系人 / 通用 `call()` 接口）、
+  微聊 `client.chat`（会话列表、实时消息、发文本/位置/表情、自动重连、内存历史）与事件模型；
+  支持 `configDir` 隔离与 `memory` 无盘模式。文档见 `MODULE.md`，示例见 `examples/basic.js`。
+- `device.js` 的 `load/save/ensureIdentity` 支持可选配置目录与内存模式，原 CLI/WebUI 行为不变。
+- 新增 `test/sdk.test.js`（13 项），全部后端测试 157 项。
+
 ## 1.5.0 — 2026-11-19
 
 > 界面整体重写：**React + Material Design 3**。桌面端有常驻顶栏和侧栏，手机端换成底部导航，

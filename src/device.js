@@ -347,22 +347,10 @@ function normalizeHub(raw) {
   };
 }
 
-function resolveConfigDir(dir) {
-  if (dir === false || dir === null) return null;
-  if (dir) return path.resolve(String(dir));
-  return CONFIG_DIR;
-}
-
-function configFile(dir) {
-  const d = resolveConfigDir(dir);
-  return d ? path.join(d, 'config.json') : null;
-}
-
-function load(dir) {
+function load() {
   try {
-    const file = configFile(dir);
-    if (file && fs.existsSync(file)) {
-      const cfg = Object.assign({}, DEFAULTS, JSON.parse(fs.readFileSync(file, 'utf8')));
+    if (fs.existsSync(CONFIG_FILE)) {
+      const cfg = Object.assign({}, DEFAULTS, JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')));
       cfg.ai = normalizeAi(cfg.ai);
       cfg.webui = Object.assign({}, DEFAULTS.webui, cfg.webui || {});
       // 老配置里的 onebot.http / ws / wsClient / enabled 属于「全局实例」时代。
@@ -405,17 +393,13 @@ function load(dir) {
   });
 }
 
-function save(cfg, dir) {
-  const d = resolveConfigDir(dir);
-  if (!d) return;
-  if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
-  fs.writeFileSync(path.join(d, 'config.json'), JSON.stringify(cfg, null, 2), 'utf8');
+function save(cfg) {
+  if (!fs.existsSync(CONFIG_DIR)) fs.mkdirSync(CONFIG_DIR, { recursive: true });
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2), 'utf8');
 }
 
 // 确保设备标识存在(不存在则生成并持久化)
-// persist=false 时只补内存里的字段, 不写盘(模块的内存模式用)
-function ensureIdentity(cfg, dir, persist) {
-  const shouldSave = persist !== false;
+function ensureIdentity(cfg) {
   let changed = false;
   if (!cfg.deviceId) {
     cfg.deviceId = crypto.randomUUID().replace(/-/g, '');
@@ -443,12 +427,12 @@ function ensureIdentity(cfg, dir, persist) {
     cfg.imDeviceId = crypto.randomUUID().replace(/-/g, '').toUpperCase();
     changed = true;
   }
-  if (changed && shouldSave) save(cfg, dir);
+  if (changed) save(cfg);
   return cfg;
 }
 
 module.exports = {
-  load, save, ensureIdentity, CONFIG_FILE, configFile, resolveConfigDir,
+  load, save, ensureIdentity, CONFIG_FILE,
   // 按手表配置的归一化工具(webui 保存单个手表的 OneBot / 点播配置时要用)
   onebotWatchDefaults, normalizeOnebotWatch, normalizeExtApi,
   biliWatchDefaults, normalizeBiliWatch, normalizeBiliBots, normalizeBiliComment,

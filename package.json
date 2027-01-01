@@ -7,6 +7,15 @@
   "bin": {
     "jzclient": "bin/jzclient.js"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "plugins/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "插件开发文档.md"
+  ],
   "scripts": {
     "start": "node bin/jzclient.js",
     "test": "node --test",
